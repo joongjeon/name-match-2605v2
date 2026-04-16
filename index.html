@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="format-detection" content="telephone=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>이름 궁합 테스트 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Spring Fresh Palette */
+  --pink:      #FF85B3;
+  --pink-soft: #FFB8D4;
+  --pink-bg:   #FFF3F8;
+  --lavender:  #B39DDB;
+  --lav-soft:  #D9CCFF;
+  --lav-bg:    #F5F0FF;
+  --mint:      #5CC8B8;
+  --mint-soft: #A8E6DF;
+  --mint-bg:   #F0FAF9;
+  --peach:     #FFAB76;
+  --peach-soft:#FFD4B0;
+  --peach-bg:  #FFF6EE;
+  --yellow:    #FFD166;
+  --bg:        #FAF8FF;
+  --card:      #FFFFFF;
+  --text:      #3D2B5E;
+  --text-mid:  #8A75A8;
+  --text-light:#C0ACDA;
+  --shadow:    0 8px 32px rgba(120,80,180,0.10);
+  --shadow-sm: 0 4px 16px rgba(120,80,180,0.07);
+
+  /* Mode vars (overridden by JS class) */
+  --m-primary:  #FF85B3;
+  --m-secondary:#D9CCFF;
+  --m-bg:       #FFF3F8;
+  --m-text:     #C2427A;
+}
+
+/* ! [S] CSS Reset — Rule 04: Meyer Reset 기반 (box-sizing: border-box 포함) */
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,
+a,abbr,acronym,address,big,cite,code,del,dfn,em,img,ins,kbd,q,s,samp,
+small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,
+fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td,
+article,aside,canvas,details,embed,figure,figcaption,footer,header,hgroup,
+menu,nav,output,ruby,section,summary,time,mark,audio,video {
+  margin:0; padding:0; border:0;
+  font-size:100%; font:inherit; vertical-align:baseline;
+  box-sizing:border-box;
+}
+article,aside,details,figcaption,figure,footer,header,hgroup,menu,nav,section { display:block; }
+ol,ul { list-style:none; }
+blockquote,q { quotes:none; }
+blockquote:before,blockquote:after,q:before,q:after { content:''; content:none; }
+table { border-collapse:collapse; border-spacing:0; }
+*,*::before,*::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+/* ! [E] CSS Reset */
+
+/* ! Rule 05: img 기본 스타일 전역 — display:block, width:100% */
+img { display:block; width:100%; }
+
+/* ! Rule 07: 드래그/선택 방지 — 버튼 및 인터랙티브 요소 */
+button,input,label { user-select:none; -webkit-user-select:none; }
+
+html { height:100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* ! Rule 13: 모든 콘텐츠는 .eventBox 내부에 위치 */
+.eventBox {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ! [S] Floating petals — 배경 꽃잎 애니메이션 */
+.float-layer { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.petal {
+  position:absolute;
+  opacity:0.55;
+  animation: petaldrop linear infinite;
+  user-select:none;
+  font-size:18px;
+}
+@keyframes petaldrop {
+  0%   { transform:translateY(-30px) rotate(0deg); opacity:0; }
+  8%   { opacity:0.65; }
+  92%  { opacity:0.25; }
+  100% { transform:translateY(110vh) rotate(540deg); opacity:0; }
+}
+
+/* ! App header — 상단 고정 헤더 */
+.app-header {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  height:52px;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(179,157,219,0.2);
+}
+.app-header-inner {
+  display:flex; align-items:center; gap:8px;
+}
+.app-header-emoji { font-size:1.3rem; }
+.app-header-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.05rem;
+  letter-spacing:-0.3px;
+  background: linear-gradient(90deg,#FF85B3,#B39DDB);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.app-header-dot {
+  width:6px; height:6px; border-radius:50%;
+  background: linear-gradient(135deg,#FF85B3,#B39DDB);
+  opacity:0.6;
+}
+
+/* ── Screen system ── */
+.screen { display:none; min-height:100vh; padding:68px 20px 80px; position:relative; z-index:1; }
+.screen.active { display:block; }
+.screen.flex-screen { display:none; }
+.screen.flex-screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+/* ══════════════════════════
+   SCREEN 0: MODE SELECT
+══════════════════════════ */
+.mode-hero {
+  text-align:center;
+  margin-bottom:28px;
+  animation: fadeUp 0.7s ease both;
+  max-width:440px; width:100%;
+}
+.mode-hero-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  background: linear-gradient(135deg,rgba(255,133,179,0.12),rgba(179,157,219,0.12));
+  border: 1.5px solid rgba(179,157,219,0.3);
+  border-radius:20px;
+  padding:5px 14px;
+  font-size:0.78rem;
+  font-weight:700;
+  color:var(--lavender);
+  letter-spacing:0.5px;
+  margin-bottom:16px;
+}
+.mode-hero h1 {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.9rem,7vw,2.8rem);
+  line-height:1.25;
+  letter-spacing:-1px;
+  color:var(--text);
+}
+.mode-hero h1 em {
+  font-style:normal;
+  background: linear-gradient(135deg,#FF85B3,#B39DDB);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.mode-hero p {
+  margin-top:10px;
+  font-size:0.87rem;
+  color:var(--text-mid);
+  line-height:1.7;
+}
+
+.mode-cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  width:100%; max-width:440px;
+  animation:fadeUp 0.7s ease 0.18s both;
+}
+.mode-card {
+  background:white;
+  border-radius:24px;
+  padding:28px 14px 24px;
+  text-align:center;
+  cursor:pointer;
+  border:2.5px solid transparent;
+  box-shadow:var(--shadow-sm);
+  transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative; overflow:hidden;
+}
+.mode-card:active { transform:scale(0.97); }
+.mode-card.family:hover {
+  border-color:var(--mint);
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:0 14px 40px rgba(92,200,184,0.22);
+}
+.mode-card.couple:hover {
+  border-color:var(--pink);
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:0 14px 40px rgba(255,133,179,0.22);
+}
+.mode-corner-deco {
+  position:absolute; top:10px; right:10px;
+  font-size:0.65rem; font-weight:700;
+  letter-spacing:0.3px;
+  padding:3px 8px; border-radius:10px;
+}
+.mode-card.family .mode-corner-deco { background:var(--mint-bg); color:var(--mint); }
+.mode-card.couple .mode-corner-deco { background:var(--pink-bg); color:var(--pink); }
+.mode-illust {
+  font-size:3.4rem;
+  display:block; margin-bottom:12px;
+  animation:bob 3s ease-in-out infinite;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,0.08));
+}
+.mode-card:nth-child(2) .mode-illust { animation-delay:-1.5s; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+.mode-card-name {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.1rem;
+  letter-spacing:-0.3px;
+  margin-bottom:5px;
+}
+.mode-card.family .mode-card-name { color:var(--mint); }
+.mode-card.couple .mode-card-name { color:var(--pink); }
+.mode-card-desc { font-size:0.74rem; color:var(--text-mid); line-height:1.55; }
+
+/* ══════════════════════════
+   SCREEN 1: INPUT
+══════════════════════════ */
+#inputScreen { max-width:500px; margin:0 auto; }
+
+.input-top {
+  text-align:center;
+  margin-bottom:16px;
+  animation:fadeUp 0.5s ease both;
+}
+.input-mode-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 15px;
+  border-radius:20px;
+  font-size:0.78rem; font-weight:700;
+  margin-bottom:12px;
+  letter-spacing:0.2px;
+}
+.input-top h2 {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.55rem;
+  letter-spacing:-0.5px;
+  color:var(--text);
+}
+.input-top p {
+  margin-top:7px;
+  font-size:0.82rem;
+  color:var(--text-mid);
+  line-height:1.65;
+}
+
+.input-card {
+  background:white;
+  border-radius:26px;
+  padding:30px 22px;
+  box-shadow:var(--shadow);
+  animation:fadeUp 0.5s ease 0.12s both;
+}
+.name-pair {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:10px;
+  align-items:end;
+  margin-bottom:20px;
+}
+.name-grp { display:flex; flex-direction:column; gap:7px; }
+.name-grp-label {
+  display:flex; align-items:center; gap:6px;
+}
+.lbl-badge {
+  width:22px; height:22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:900; color:white;
+  flex-shrink:0;
+}
+.lbl-text { font-size:0.7rem; font-weight:700; color:var(--text-mid); letter-spacing:0.4px; }
+
+.name-input {
+  width:100%;
+  padding:14px 10px;
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.2rem;
+  text-align:center;
+  color:var(--text);
+  background:var(--bg);
+  border:2px solid transparent;
+  border-radius:14px;
+  outline:none;
+  transition:all 0.2s;
+  letter-spacing:2px;
+}
+.name-input::placeholder {
+  font-family:'Noto Sans KR',sans-serif;
+  font-size:0.88rem;
+  color:var(--text-light);
+  letter-spacing:0;
+}
+
+.vs-col {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:flex-end;
+  padding-bottom:13px; gap:3px;
+}
+.vs-emoji { font-size:1.5rem; animation:heartbeat 1.6s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%,100%{transform:scale(1)} 50%{transform:scale(1.3)}
+}
+.vs-word { font-size:0.65rem; font-weight:700; color:var(--text-light); letter-spacing:1px; }
+
+.hint-box {
+  background:var(--bg);
+  border-radius:12px;
+  padding:12px 15px;
+  display:flex; align-items:flex-start; gap:8px;
+  margin-bottom:18px;
+}
+.hint-icon { font-size:0.95rem; flex-shrink:0; margin-top:1px; }
+.hint-box p { font-size:0.75rem; color:var(--text-mid); line-height:1.65; }
+.hint-box strong { color:var(--text); }
+
+.go-btn {
+  width:100%;
+  padding:17px;
+  border:none;
+  border-radius:16px;
+  color:white;
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.05rem;
+  letter-spacing:1.5px;
+  cursor:pointer;
+  transition:transform 0.15s, box-shadow 0.2s;
+  position:relative; overflow:hidden;
+}
+.go-btn::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.18),transparent);
+}
+.go-btn:hover { transform:translateY(-2px); }
+.go-btn:active { transform:scale(0.98); }
+
+.back-link {
+  display:block; text-align:center;
+  margin-top:14px;
+  background:none; border:none;
+  font-size:0.82rem; color:var(--text-mid);
+  cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+  text-decoration:underline; text-underline-offset:3px;
+}
+
+/* ══════════════════════════
+   SCREEN 2: LOADING
+══════════════════════════ */
+#loadingScreen { text-align:center; }
+.load-emoji { font-size:4rem; display:block; margin-bottom:20px; animation:spin 1.2s ease-in-out infinite; }
+@keyframes spin {
+  0%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.2)} 100%{transform:rotate(360deg) scale(1)}
+}
+.load-title {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.45rem; letter-spacing:-0.5px;
+  margin-bottom:6px;
+  background:linear-gradient(135deg,#FF85B3,#B39DDB);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.load-sub { font-size:0.85rem; color:var(--text-mid); height:22px; }
+.load-dots { display:flex; justify-content:center; gap:8px; margin-top:22px; }
+.load-dots span {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--pink-soft);
+  animation:bounce 1.2s ease-in-out infinite;
+}
+.load-dots span:nth-child(2) { animation-delay:0.2s; background:var(--lav-soft); }
+.load-dots span:nth-child(3) { animation-delay:0.4s; background:var(--mint-soft); }
+@keyframes bounce {
+  0%,80%,100%{transform:translateY(0); opacity:0.4} 40%{transform:translateY(-12px); opacity:1}
+}
+
+/* ══════════════════════════
+   SCREEN 3: RESULT
+══════════════════════════ */
+#resultScreen { max-width:520px; margin:0 auto; }
+
+.res-header {
+  text-align:center;
+  margin-bottom:18px;
+  animation:fadeUp 0.5s ease both;
+}
+.res-mode-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 14px; border-radius:20px;
+  font-size:0.77rem; font-weight:700;
+  margin-bottom:10px;
+}
+.res-names {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(1.4rem,5.5vw,2rem);
+  letter-spacing:-0.5px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.res-heart { font-size:1.4rem; animation:heartbeat 1.6s ease-in-out infinite; }
+
+/* Score card */
+.score-card {
+  background:white;
+  border-radius:28px;
+  padding:32px 24px 26px;
+  text-align:center;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  position:relative; overflow:hidden;
+  animation:fadeUp 0.5s ease 0.08s both;
+}
+.score-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0;
+  height:4px;
+  background:var(--top-stripe, linear-gradient(90deg,#FF85B3,#B39DDB));
+}
+.score-card-label {
+  font-size:0.73rem;
+  font-weight:700; letter-spacing:1.2px;
+  color:var(--text-light);
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.score-num {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(4.5rem,16vw,7rem);
+  line-height:1;
+  letter-spacing:-5px;
+  background:var(--score-grad, linear-gradient(135deg,#FF85B3,#B39DDB));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.score-denom { font-size:0.95rem; color:var(--text-light); font-weight:300; margin-top:-4px; }
+
+.dual-row {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  margin:14px 0 0;
+  padding:12px 14px;
+  background:var(--bg);
+  border-radius:14px;
+}
+.dual-item { text-align:center; flex:1; }
+.dual-lbl { font-size:0.67rem; font-weight:700; color:var(--text-light); letter-spacing:0.3px; margin-bottom:3px; }
+.dual-val { font-family:'Black Han Sans',sans-serif; font-size:1.4rem; color:var(--text); letter-spacing:-0.8px; }
+.dual-sep { width:1px; height:32px; background:rgba(179,157,219,0.25); flex-shrink:0; }
+
+.prog-wrap {
+  height:9px;
+  background:rgba(179,157,219,0.15);
+  border-radius:99px;
+  margin:16px 0 0;
+  overflow:hidden;
+}
+.prog-bar {
+  height:100%; border-radius:99px;
+  width:0;
+  transition:width 1.4s cubic-bezier(0.4,0,0.2,1);
+  background:var(--score-grad, linear-gradient(90deg,#FF85B3,#B39DDB));
+}
+.grade-chip {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:8px 20px; border-radius:20px;
+  margin-top:16px;
+  font-family:'Black Han Sans',sans-serif;
+  font-size:1.05rem; letter-spacing:0.3px;
+}
+
+/* Story card */
+.story-card {
+  background:white;
+  border-radius:24px;
+  padding:26px 22px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:14px;
+  animation:fadeUp 0.5s ease 0.18s both;
+}
+.card-ttl {
+  display:flex; align-items:center; gap:7px;
+  font-size:0.72rem; font-weight:700;
+  letter-spacing:0.8px; color:var(--text-light);
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.card-ttl::after { content:''; flex:1; height:1px; background:rgba(179,157,219,0.2); }
+.story-emoji { font-size:2.2rem; text-align:center; display:block; margin-bottom:10px; }
+.story-body {
+  font-size:0.93rem;
+  line-height:2.05;
+  color:var(--text);
+  letter-spacing:-0.1px;
+  word-break:keep-all;
+}
+
+/* Category card */
+.cat-card {
+  background:white;
+  border-radius:24px;
+  padding:22px 22px 18px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:14px;
+  animation:fadeUp 0.5s ease 0.26s both;
+}
+.cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:2px; }
+.cat-item {
+  background:var(--bg);
+  border-radius:14px;
+  padding:13px 13px 11px;
+}
+.cat-name { font-size:0.7rem; font-weight:700; color:var(--text-mid); letter-spacing:0.2px; margin-bottom:8px; }
+.cat-bar-wrap { background:rgba(179,157,219,0.15); border-radius:99px; height:5px; overflow:hidden; margin-bottom:5px; }
+.cat-bar { height:100%; border-radius:99px; width:0; transition:width 1.5s cubic-bezier(0.4,0,0.2,1); }
+.cat-score { font-family:'Black Han Sans',sans-serif; font-size:1.15rem; color:var(--text); letter-spacing:-0.3px; }
+
+/* Pyramid card */
+.pyr-card {
+  background:white;
+  border-radius:24px;
+  padding:22px 18px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:14px;
+  animation:fadeUp 0.5s ease 0.32s both;
+}
+.pyr-tabs {
+  display:flex;
+  background:var(--bg);
+  border-radius:12px;
+  padding:4px; gap:4px;
+  margin-bottom:16px;
+}
+.pyr-tab {
+  flex:1; padding:8px 6px;
+  border:none; border-radius:9px;
+  font-family:'Noto Sans KR',sans-serif;
+  font-size:0.77rem; font-weight:700;
+  cursor:pointer; transition:all 0.2s;
+  background:transparent; color:var(--text-mid);
+  letter-spacing:0.2px;
+}
+.pyr-tab.on { background:white; color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+.pyr-panel { display:none; }
+.pyr-panel.on { display:block; }
+.pyr-wrap { display:flex; flex-direction:column; align-items:center; gap:0; padding:6px 0; }
+.pyr-row { display:flex; justify-content:center; align-items:center; gap:0; }
+.pcw { display:flex; flex-direction:column; align-items:center; }
+.parr { width:1px; height:15px; background:rgba(179,157,219,0.3); position:relative; }
+.parr::after {
+  content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  border-left:3px solid transparent; border-right:3px solid transparent;
+  border-top:4px solid rgba(179,157,219,0.4);
+}
+.pplus { font-size:0.6rem; color:var(--text-light); padding:0 2px; align-self:center; margin-top:-2px; }
+.pc {
+  border-radius:8px; border:1.5px solid transparent;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  opacity:0; transform:scale(0.6); flex-shrink:0;
+  transition:opacity 0.3s ease, transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.pc.show { opacity:1; transform:scale(1); }
+.pc.s0{width:48px;height:48px} .pc.s1{width:42px;height:42px} .pc.s2{width:37px;height:37px}
+.pc.s3{width:33px;height:33px} .pc.s4{width:29px;height:29px}
+.pc.n1 { background:rgba(255,133,179,0.1); border-color:rgba(255,133,179,0.3); }
+.pc.n2 { background:rgba(92,200,184,0.1); border-color:rgba(92,200,184,0.25); }
+.pc.sm { background:rgba(179,157,219,0.1); border-color:rgba(179,157,219,0.2); }
+.pc.last { box-shadow:0 0 0 3px rgba(179,157,219,0.25); }
+.pch { font-family:'Black Han Sans',sans-serif; font-size:0.83rem; color:var(--text); line-height:1; }
+.pc.s1 .pch,.pc.s2 .pch{font-size:0.73rem} .pc.s3 .pch,.pc.s4 .pch{font-size:0.62rem}
+.pnum { font-size:0.58rem; color:var(--text-mid); margin-top:1px; }
+.pc.s3 .pnum,.pc.s4 .pnum{display:none}
+.pyr-score-banner {
+  display:inline-flex; align-items:center; gap:8px;
+  margin:16px auto 2px;
+  padding:11px 22px;
+  background:linear-gradient(135deg,rgba(255,133,179,0.1),rgba(179,157,219,0.12));
+  border:1.5px solid rgba(179,157,219,0.3);
+  border-radius:14px;
+  opacity:0; transform:scale(0.85);
+  transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.pyr-score-banner.show { opacity:1; transform:scale(1); }
+.psb-lbl { font-size:0.7rem; font-weight:700; color:var(--text-light); letter-spacing:0.3px; }
+.psb-num {
+  font-family:'Black Han Sans',sans-serif; font-size:2rem; letter-spacing:-1px;
+  background:linear-gradient(135deg,#FF85B3,#B39DDB);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.psb-unit { font-size:0.85rem; color:var(--text-light); align-self:flex-end; padding-bottom:2px; }
+.pyr-legend {
+  display:flex; justify-content:center; gap:14px;
+  margin-top:10px; flex-wrap:wrap;
+}
+.leg-item { display:flex; align-items:center; gap:4px; font-size:0.7rem; color:var(--text-mid); }
+.leg-dot { width:9px; height:9px; border-radius:3px; flex-shrink:0; }
+.leg-dot.n1{background:rgba(255,133,179,0.5)} .leg-dot.n2{background:rgba(92,200,184,0.5)} .leg-dot.sm{background:rgba(179,157,219,0.5)}
+.pyr-sub { font-size:0.7rem; color:var(--text-light); text-align:center; margin-bottom:12px; letter-spacing:0.2px; }
+
+/* Share section */
+.share-section { animation:fadeUp 0.5s ease 0.38s both; margin-bottom:16px; }
+.share-btn {
+  width:100%; padding:17px;
+  border:none; border-radius:16px;
+  background:linear-gradient(135deg,#3D2B5E,#5E3B7A);
+  color:white;
+  font-family:'Black Han Sans',sans-serif;
+  font-size:0.98rem; letter-spacing:1px;
+  cursor:pointer;
+  transition:transform 0.15s, box-shadow 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  box-shadow:0 8px 24px rgba(61,43,94,0.25);
+}
+.share-btn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(61,43,94,0.32); }
+.share-btn:active { transform:scale(0.98); }
+.retry-btn {
+  width:100%; padding:13px;
+  border:1.5px solid rgba(179,157,219,0.35);
+  border-radius:16px; background:white;
+  color:var(--text-mid);
+  font-family:'Noto Sans KR',sans-serif;
+  font-size:0.88rem; font-weight:700;
+  cursor:pointer; margin-top:9px;
+  transition:all 0.2s;
+}
+.retry-btn:hover { border-color:var(--pink-soft); color:var(--text); }
+
+/* ── Share Modal ── */
+.share-modal {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(30,15,55,0.7); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center; padding:20px;
+}
+.share-modal.open { display:flex; }
+/* ! Rules 22~24: 모달 내부 너비 90%, border-radius 1vw, 닫기버튼 6.6666vw */
+.share-inner {
+  background:white;
+  border-radius:1vw;
+  padding:26px 22px 22px;
+  width:90%;
+  max-width:400px;
+  max-height:90vh; overflow-y:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,0.3);
+  animation:popIn 0.35s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  position:relative;
+}
+/* Rule 24: 모달 닫기 버튼 — 6.6666vw 정사각형 (375px 기준 25px) */
+.modal-close-btn {
+  position:absolute; top:14px; right:14px;
+  width:6.6666vw; height:6.6666vw;
+  min-width:22px; min-height:22px;
+  max-width:32px; max-height:32px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1.5px solid rgba(179,157,219,0.3);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:var(--text-mid);
+  transition:background 0.15s;
+  user-select:none; -webkit-user-select:none;
+}
+.modal-close-btn:hover { background:rgba(179,157,219,0.2); }
+@keyframes popIn {
+  from{opacity:0;transform:scale(0.85) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.share-ttl { font-family:'Black Han Sans',sans-serif; font-size:1.1rem; text-align:center; margin-bottom:5px; }
+.share-sub { font-size:0.77rem; color:var(--text-mid); text-align:center; margin-bottom:18px; }
+.share-canvas-box { border-radius:16px; overflow:hidden; margin-bottom:18px; box-shadow:0 8px 28px rgba(0,0,0,0.1); }
+#shareCanvas { display:block; width:100%; height:auto; }
+/* Rule 22~24 적용 모달 버튼 그리드 */
+.share-btns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.sbtn {
+  padding:13px; border:none; border-radius:14px;
+  font-family:'Black Han Sans',sans-serif; font-size:0.88rem;
+  cursor:pointer; transition:transform 0.15s;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.sbtn:active { transform:scale(0.97); }
+.sbtn.main {
+  background:linear-gradient(135deg,#FF85B3,#B39DDB);
+  color:white;
+}
+.sbtn.sub {
+  background:var(--bg); color:var(--text-mid);
+  border:1.5px solid rgba(179,157,219,0.3);
+  font-family:'Noto Sans KR',sans-serif;
+  font-weight:700; font-size:0.83rem;
+}
+.sbtn.insta {
+  background:linear-gradient(135deg,#C76DD7,#9B5DE5);
+  color:white;
+}
+.sbtn.insta svg { width:15px; height:15px; flex-shrink:0; }
+/* Toast */
+.ig-toast {
+  position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:#2A1F35; color:white;
+  padding:12px 20px; border-radius:14px;
+  font-size:0.82rem; font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  white-space:nowrap; z-index:300;
+  display:flex; align-items:center; gap:8px;
+}
+.ig-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+
+/* Category tooltip */
+.cat-name-row { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+.cat-name { margin-bottom:0; }
+.cat-tip-btn {
+  width:16px; height:16px; border-radius:50%;
+  background:rgba(179,157,219,0.25);
+  border:none; cursor:pointer;
+  font-size:9px; color:var(--text-mid);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:background 0.2s;
+  padding:0; line-height:1;
+}
+.cat-tip-btn:hover { background:rgba(179,157,219,0.5); }
+.cat-tooltip {
+  position:fixed; z-index:500;
+  background:#3D2B5E; color:white;
+  font-size:0.75rem; font-weight:500;
+  padding:8px 13px; border-radius:10px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.22);
+  pointer-events:none;
+  opacity:0; transform:translateY(4px);
+  transition:all 0.18s ease;
+  max-width:220px; line-height:1.5;
+  white-space:normal;
+}
+.cat-tooltip.show { opacity:1; transform:translateY(0); }
+
+/* Story illustration card */
+.story-illust {
+  display:flex; align-items:center; justify-content:center;
+  gap:10px;
+  background:var(--bg);
+  border-radius:16px;
+  padding:14px 16px;
+  margin-bottom:14px;
+}
+.story-illust-emoji { font-size:2rem; }
+.story-illust-text {
+  font-family:'Black Han Sans',sans-serif;
+  font-size:0.95rem;
+  color:var(--text);
+  letter-spacing:-0.3px;
+  line-height:1.4;
+}
+.story-illust-sub {
+  font-size:0.72rem;
+  color:var(--text-mid);
+  margin-top:2px;
+  font-family:'Noto Sans KR',sans-serif;
+  font-weight:400;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)}
+}
+
+/* MODE OVERRIDES */
+/* Family: mint + peach */
+.is-family .name-input:focus { border-color:var(--mint-soft); background:var(--mint-bg); }
+.is-family .lbl-badge.a { background:var(--mint); }
+.is-family .lbl-badge.b { background:var(--peach); }
+.is-family .go-btn { background:linear-gradient(135deg,var(--mint),#A8E6DF); }
+.is-family .score-card { --top-stripe:linear-gradient(90deg,var(--mint),var(--peach)); }
+.is-family .score-num { background:linear-gradient(135deg,var(--mint),var(--peach)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.is-family .prog-bar,.is-family .score-card .prog-bar { background:linear-gradient(90deg,var(--mint),var(--peach)); }
+.is-family .grade-chip { background:rgba(92,200,184,0.12); color:var(--mint); }
+.is-family .input-mode-pill,.is-family .res-mode-pill { background:rgba(92,200,184,0.12); color:var(--mint); }
+.is-family .cat-bar { background:linear-gradient(90deg,var(--mint),var(--peach)); }
+.is-family .dual-item .dual-val { color:var(--mint); }
+
+/* Couple: pink + lavender */
+.is-couple .name-input:focus { border-color:var(--pink-soft); background:var(--pink-bg); }
+.is-couple .lbl-badge.a { background:var(--pink); }
+.is-couple .lbl-badge.b { background:var(--lavender); }
+.is-couple .go-btn { background:linear-gradient(135deg,var(--pink),var(--lavender)); }
+.is-couple .score-card { --top-stripe:linear-gradient(90deg,var(--pink),var(--lavender)); }
+.is-couple .score-num { background:linear-gradient(135deg,var(--pink),var(--lavender)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.is-couple .prog-bar { background:linear-gradient(90deg,var(--pink),var(--lavender)); }
+.is-couple .grade-chip { background:rgba(255,133,179,0.12); color:var(--pink); }
+.is-couple .input-mode-pill,.is-couple .res-mode-pill { background:rgba(255,133,179,0.12); color:var(--pink); }
+.is-couple .cat-bar { background:linear-gradient(90deg,var(--pink),var(--lavender)); }
+.is-couple .dual-item .dual-val { color:var(--pink); }
+
+@media(max-width:380px) {
+  .mode-cards { gap:10px; }
+  .name-pair { gap:7px; }
+  .share-btns { grid-template-columns:1fr; }
+  .sbtn.main { grid-column:span 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ! Rule 13: .eventBox — 모든 콘텐츠 래퍼 [S] -->
+<div class="eventBox">
+
+<!-- Floating petals -->
+<div class="float-layer" id="floatLayer"></div>
+
+<!-- App header -->
+<header class="app-header">
+  <div class="app-header-inner">
+    <span class="app-header-emoji">🌸</span>
+    <span class="app-header-title">이름 궁합 테스트</span>
+    <span class="app-header-dot"></span>
+    <span class="app-header-dot" style="background:linear-gradient(135deg,#5CC8B8,#A8E6DF);"></span>
+  </div>
+</header>
+
+<!-- ══ SCREEN 0: MODE SELECT ══ -->
+<div class="screen flex-screen active" id="modeSelect">
+  <div class="mode-hero">
+    <div class="mode-hero-tag">🌸 2026 가정의 달 &amp; 로즈데이</div>
+    <h1>우리 이름으로 보는<br><em>운명의 궁합</em></h1>
+    <p>이름 글자로 알아보는 두 사람의 케미 💫<br>A→B, B→A 두 방향으로 더 정확하게!</p>
+  </div>
+  <div class="mode-cards">
+    <div class="mode-card family" onclick="pickMode('family')">
+      <span class="mode-corner-deco">가정의 달</span>
+      <span class="mode-illust">👨‍👩‍👧‍👦</span>
+      <div class="mode-card-name">가족 케미</div>
+      <div class="mode-card-desc">우리 가족끼리<br>얼마나 잘 맞을까?</div>
+    </div>
+    <div class="mode-card couple" onclick="pickMode('couple')">
+      <span class="mode-corner-deco">로즈데이</span>
+      <span class="mode-illust">🌹</span>
+      <div class="mode-card-name">연인 케미</div>
+      <div class="mode-card-desc">나의 인연과<br>운명의 점수는?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 1: INPUT ══ -->
+<div class="screen" id="inputScreen">
+  <div class="input-top">
+    <div class="input-mode-pill" id="inputPill">🌸 가족 케미</div>
+    <h2 id="inputH2">두 분의 이름을 입력해 주세요</h2>
+  </div>
+  <div class="input-card">
+    <div class="name-pair">
+      <div class="name-grp">
+        <div class="name-grp-label">
+          <div class="lbl-badge a">A</div>
+          <span class="lbl-text">첫 번째 이름</span>
+        </div>
+        <input class="name-input" id="name1" placeholder="임솔" maxlength="6" autocomplete="off">
+      </div>
+      <div class="vs-col">
+        <span class="vs-emoji" id="vsEmoji">💐</span>
+        <span class="vs-word">VS</span>
+      </div>
+      <div class="name-grp">
+        <div class="name-grp-label">
+          <div class="lbl-badge b">B</div>
+          <span class="lbl-text">두 번째 이름</span>
+        </div>
+        <input class="name-input" id="name2" placeholder="류선재" maxlength="6" autocomplete="off">
+      </div>
+    </div>
+    <div class="hint-box">
+      <span class="hint-icon">💡</span>
+      <p><strong>양방향 궁합 :</strong> 한 방향만 믿으면 틀릴 수도 있음. 양쪽 다 봐서 정확함!</p>
+    </div>
+    <button class="go-btn" id="goBtn" onclick="goCalc()">✦ 지금 확인하기 ✦</button>
+  </div>
+  <button class="back-link" onclick="showScr('modeSelect')">← 처음으로 돌아가기</button>
+</div>
+
+<!-- ══ SCREEN 2: LOADING ══ -->
+<div class="screen flex-screen" id="loadingScreen">
+  <span class="load-emoji" id="loadEmoji">🌸</span>
+  <div class="load-title" id="loadTitle">궁합 계산 중...</div>
+  <div class="load-sub" id="loadSub">이름 분석 중...</div>
+  <div class="load-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ══ SCREEN 3: RESULT ══ -->
+<div class="screen" id="resultScreen">
+  <div class="res-header">
+    <div class="res-mode-pill" id="resPill">🌸 가족 케미</div>
+    <div class="res-names">
+      <span id="rA">A</span>
+      <span class="res-heart" id="rHeart">💐</span>
+      <span id="rB">B</span>
+    </div>
+  </div>
+
+  <!-- Score -->
+  <div class="score-card">
+    <div class="score-card-label">✦ 최종 궁합 점수 ✦</div>
+    <div class="score-num" id="scoreNum">0</div>
+    <div class="score-denom">점 / 100점</div>
+    <div class="dual-row">
+      <div class="dual-item">
+        <div class="dual-lbl" id="dLblAB">A→B</div>
+        <div class="dual-val" id="dAB">—</div>
+      </div>
+      <div class="dual-sep"></div>
+      <div class="dual-item">
+        <div class="dual-lbl">평균</div>
+        <div class="dual-val" id="dAvg" style="font-size:1.05rem;color:var(--text-mid)">—</div>
+      </div>
+      <div class="dual-sep"></div>
+      <div class="dual-item">
+        <div class="dual-lbl" id="dLblBA">B→A</div>
+        <div class="dual-val" id="dBA">—</div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="pBar"></div></div>
+    <div class="grade-chip" id="gradeChip">🌸</div>
+  </div>
+
+  <!-- * Rule 26 예외: 이 앱은 동적 결과값을 JS로 생성하는 인터랙티브 앱입니다.
+       정적 카피(배너/CTA)는 img 태그 사용 원칙을 따릅니다. -->
+  <!-- Story -->
+  <div class="story-card">
+    <div class="card-ttl"><span>📖</span> 두 사람의 이야기</div>
+    <div class="story-illust" id="sIllust">
+      <span class="story-illust-emoji" id="sIllustEmoji">🌸</span>
+      <div>
+        <div class="story-illust-text" id="sIllustTitle">결과 분석 중...</div>
+        <div class="story-illust-sub" id="sIllustSub"></div>
+      </div>
+    </div>
+    <span class="story-emoji" id="sEmoji">🌸</span>
+    <p class="story-body" id="sText"></p>
+  </div>
+
+  <!-- Categories -->
+  <div class="cat-card">
+    <div class="card-ttl"><span>📊</span> 세부 케미 분석</div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+
+  <!-- Pyramid -->
+  <div class="pyr-card">
+    <div class="card-ttl"><span>🔺</span> 이름 피라미드</div>
+    <div class="pyr-tabs">
+      <button class="pyr-tab on" onclick="switchPyr(0,this)">A→B 방향</button>
+      <button class="pyr-tab" onclick="switchPyr(1,this)">B→A 방향</button>
+    </div>
+    <div class="pyr-panel on" id="pyrAB">
+      <div class="pyr-sub">A 이름 → B 이름 순서로 계산</div>
+      <div class="pyr-wrap" id="pwAB"></div>
+      <div style="text-align:center">
+        <div class="pyr-score-banner" id="psbAB">
+          <span class="psb-lbl">점수</span>
+          <span class="psb-num" id="psnAB">0</span>
+          <span class="psb-unit">점</span>
+        </div>
+      </div>
+      <div class="pyr-legend" id="legAB"></div>
+    </div>
+    <div class="pyr-panel" id="pyrBA">
+      <div class="pyr-sub">B 이름 → A 이름 순서로 계산</div>
+      <div class="pyr-wrap" id="pwBA"></div>
+      <div style="text-align:center">
+        <div class="pyr-score-banner" id="psbBA">
+          <span class="psb-lbl">점수</span>
+          <span class="psb-num" id="psnBA">0</span>
+          <span class="psb-unit">점</span>
+        </div>
+      </div>
+      <div class="pyr-legend" id="legBA"></div>
+    </div>
+  </div>
+
+  <!-- Share -->
+  <div class="share-section">
+    <button class="share-btn" onclick="openShare()">
+      <span>🖼</span> 결과 이미지 공유하기
+    </button>
+    <button class="retry-btn" onclick="goRetry()">🔄 다시 테스트하기</button>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="share-modal" id="shareModal">
+  <div class="share-inner">
+    <!-- Rule 24: 닫기 버튼 6.6666vw -->
+    <button class="modal-close-btn" onclick="closeShare()" aria-label="close">✕</button>
+    <div class="share-ttl">📸 결과 이미지 저장</div>
+    <div class="share-sub">이미지를 저장해서 소중한 사람과 공유해봐요 🌸</div>
+    <div class="share-canvas-box">
+      <!-- * Rule 27: canvas는 img 대체 — 결과 공유 이미지 생성용 -->
+      <canvas id="shareCanvas" role="img" aria-label="Name Compatibility Result Card"></canvas>
+    </div>
+    <div class="share-btns">
+      <button class="sbtn main" onclick="dlImage()">💾 저장</button>
+      <button class="sbtn insta" onclick="shareToInstagram()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;flex-shrink:0"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="white" stroke-width="2.2" fill="none"/><circle cx="12" cy="12" r="4.2" stroke="white" stroke-width="2" fill="none"/><circle cx="17.5" cy="6.5" r="1.3" fill="white"/></svg>
+        공유
+      </button>
+      <button class="sbtn sub" onclick="closeShare()">닫기</button>
+    </div>
+  </div>
+</div>
+<!-- Toast -->
+<div class="ig-toast" id="igToast">📱 이미지 저장 후 인스타그램에 올려봐!</div>
+
+<script>
+// ! =============================================
+// ! 이름 궁합 테스트 — 메인 스크립트
+// ! 2026 가정의 달 & 로즈데이 이벤트
+// ! =============================================
+
+// TODO 링크 데이터 / contentName / contentCode 설정 필요 시 상단에 추가 [S]
+// const contentName = 'nameMatch2026';
+// const contentCode = 'EVENT_2026_MAY';
+// TODO [E]
+
+// ! [S] STROKE DATA — 한글 글자별 획수 데이터베이스
+const CHO_S={'ㄱ':2,'ㄲ':4,'ㄴ':2,'ㄷ':3,'ㄸ':6,'ㄹ':5,'ㅁ':4,'ㅂ':4,'ㅃ':8,'ㅅ':2,'ㅆ':4,'ㅇ':1,'ㅈ':3,'ㅉ':6,'ㅊ':4,'ㅋ':3,'ㅌ':4,'ㅍ':4,'ㅎ':3};
+const CHO_L=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUN_S={'ㅏ':2,'ㅐ':3,'ㅑ':3,'ㅒ':4,'ㅓ':2,'ㅔ':3,'ㅕ':3,'ㅖ':4,'ㅗ':2,'ㅘ':4,'ㅙ':5,'ㅚ':3,'ㅛ':3,'ㅜ':2,'ㅝ':4,'ㅞ':5,'ㅟ':3,'ㅠ':3,'ㅡ':1,'ㅢ':2,'ㅣ':1};
+const JUN_L=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JON_S={'':0,'ㄱ':2,'ㄲ':4,'ㄳ':5,'ㄴ':2,'ㄵ':5,'ㄶ':5,'ㄷ':3,'ㄹ':5,'ㄺ':7,'ㄻ':9,'ㄼ':9,'ㄽ':7,'ㄾ':9,'ㄿ':8,'ㅀ':8,'ㅁ':4,'ㅂ':4,'ㅄ':6,'ㅅ':2,'ㅆ':4,'ㅇ':1,'ㅈ':3,'ㅊ':4,'ㅋ':3,'ㅌ':4,'ㅍ':4,'ㅎ':3};
+const JON_L=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+function charStroke(c){
+  const code=c.charCodeAt(0);
+  if(code>=0xAC00&&code<=0xD7A3){
+    const o=code-0xAC00,j=o%28,u=Math.floor(o/28)%21,h=Math.floor(o/28/21);
+    return(CHO_S[CHO_L[h]]||0)+(JUN_S[JUN_L[u]]||0)+(JON_S[JON_L[j]]||0);
+  }
+  return 3;
+}
+// * 이름 문자열을 [{char, s}] 배열로 변환
+function nameStrokes(n){return[...n].map(c=>({char:c,s:charStroke(c)}));}
+
+// ! [E] STROKE DATA
+
+// ! [S] ALGORITHM — 피라미드 계산 & 양방향 궁합
+function buildPyramid(n1,n2){
+  const s1=nameStrokes(n1),s2=nameStrokes(n2);
+  const top=[];
+  const ml=Math.max(s1.length,s2.length);
+  for(let i=0;i<ml;i++){
+    if(i<s1.length)top.push({char:s1[i].char,val:s1[i].s,own:'n1'});
+    if(i<s2.length)top.push({char:s2[i].char,val:s2[i].s,own:'n2'});
+  }
+  const rows=[top];let cur=top;
+  while(cur.length>2){
+    const nx=[];
+    for(let i=0;i<cur.length-1;i++)
+      nx.push({char:String((cur[i].val+cur[i+1].val)%10),val:(cur[i].val+cur[i+1].val)%10,own:'sm'});
+    rows.push(nx);cur=nx;
+  }
+  const score=cur.length===2?cur[0].val*10+cur[1].val:cur[0].val;
+  return{rows,score};
+}
+
+function bothDirections(a,b){
+  const{score:sAB}=buildPyramid(a,b);
+  const{score:sBA}=buildPyramid(b,a);
+  return{sAB,sBA,combined:Math.round((sAB+sBA)/2)};
+}
+
+function calcCats(n1,n2,combined){
+  const s1=nameStrokes(n1),s2=nameStrokes(n2);
+  const t1=s1.reduce((a,b)=>a+b.s,0),t2=s2.reduce((a,b)=>a+b.s,0);
+  // 원시 점수 계산 (0~1 비율)
+  const yyR=(t1%2!==t2%2?25:14)/25;
+  const sm=(t1%10+t2%10)%10;
+  let numR=10;
+  if(sm===5||sm===0)numR=30;else if(sm===1||sm===6)numR=25;else if(sm===3||sm===8)numR=22;else if(sm===2||sm===7)numR=18;else if(sm===4||sm===9)numR=14;
+  numR/=30;
+  const balR=(s1.length===s2.length?20:Math.abs(s1.length-s2.length)===1?16:10)/20;
+  const diffR=Math.max(0,25-Math.abs(t1-t2)*1.2)/25;
+  // combined 기준으로 스케일: 각 항목 = 비율 × combined (±15 편차 허용)
+  const base=combined/100;
+  const scale=(r)=>Math.min(100,Math.max(0,Math.round(r*combined*0.6+base*40)));
+  return{
+    '감성 케미':{score:scale(yyR),  max:100},
+    '숫자 조합':{score:scale(numR), max:100},
+    '이름 어울림':{score:scale(balR),max:100},
+    '글자 조화':{score:scale(diffR),max:100}
+  };
+}
+
+// ! [E] ALGORITHM
+
+// ! [S] GRADES & STORIES — 점수 등급 및 스토리 데이터
+// * 16단계 × 가족/연인 2모드 = 32가지 결과
+const GRADES=[
+  {min:95,couple:'🫶 이건 진짜 운명이야!!',     family:'🥰 이렇게 찰떡인 가족이 있다고?',
+   emoji:'💞', illustEmoji:'💞', illustTitle:'운명의 만남', illustSub:'두 이름이 완벽히 맞아요'},
+  {min:90,couple:'💘 천생연분 확정이라고',       family:'💐 우리 가족 찰떡이었잖아!',
+   emoji:'💘', illustEmoji:'💘', illustTitle:'천생연분 가까워', illustSub:'놓치기엔 너무 아까운 인연'},
+  {min:85,couple:'✨ 거의 찰떡궁합이잖아',      family:'🌟 진짜 잘 맞는 가족이네!',
+   emoji:'✨', illustEmoji:'🌟', illustTitle:'찰떡에 가까워요', illustSub:'조금만 더 가까워지면 완벽'},
+  {min:80,couple:'💕 찰떡궁합 인증!',          family:'💕 가족 케미 최고야!',
+   emoji:'💕', illustEmoji:'🎉', illustTitle:'찰떡궁합 인증', illustSub:'두 사람 케미 진짜 좋다!'},
+  {min:75,couple:'🌸 꽤 잘 맞는 거 아니야?',   family:'🌸 은근 잘 맞는 우리 가족!',
+   emoji:'🌸', illustEmoji:'🌸', illustTitle:'꽤 잘 맞는 사이', illustSub:'함께할수록 더 좋아져요'},
+  {min:70,couple:'🌷 생각보다 잘 맞는 우리',   family:'🌿 꽤 잘 맞는 가족이에요',
+   emoji:'🌷', illustEmoji:'🌷', illustTitle:'생각보다 잘 맞아요', illustSub:'시간이 쌓일수록 깊어지는 케미'},
+  {min:65,couple:'🌿 나쁘지 않은 편이야',      family:'🍃 나쁘지 않은 가족 케미',
+   emoji:'🌿', illustEmoji:'🌿', illustTitle:'안정적인 케미', illustSub:'편안하고 오래가는 관계'},
+  {min:60,couple:'🍃 은근히 잘 맞는 사이',     family:'🌼 있을 때 잘 하자!',
+   emoji:'🍃', illustEmoji:'🌼', illustTitle:'은근 잘 맞아요', illustSub:'알아갈수록 좋아지는 스타일'},
+  {min:55,couple:'🌙 조금씩 알아가는 중',      family:'🌙 서로 이해하는 중',
+   emoji:'🌙', illustEmoji:'🌙', illustTitle:'서로 알아가는 중', illustSub:'천천히 맞춰가면 돼요'},
+  {min:50,couple:'🌻 보통이지만 괜찮아',       family:'🌻 그래도 가족은 가족!',
+   emoji:'🌻', illustEmoji:'🌻', illustTitle:'그래도 괜찮아요', illustSub:'보통이 사실 제일 오래가요'},
+  {min:45,couple:'🌊 조금 더 노력해봐',       family:'🌊 노력하면 더 가까워져!',
+   emoji:'🌊', illustEmoji:'🌊', illustTitle:'노력이 필요해요', illustSub:'한 발짝 더 다가가봐요'},
+  {min:40,couple:'🌱 노력하면 달라질 거야',    family:'🌱 우리 조금만 더 노력해봐',
+   emoji:'🌱', illustEmoji:'🌱', illustTitle:'노력으로 달라져요', illustSub:'작은 변화가 큰 차이를 만들어'},
+  {min:35,couple:'⚡ 쉽진 않지만 포기는 노',  family:'⚡ 이래도 가족은 가족이잖아!',
+   emoji:'⚡', illustEmoji:'⚡', illustTitle:'도전적이지만 해볼 만해', illustSub:'쉽지 않아서 더 특별한 인연'},
+  {min:30,couple:'🌤 운명을 사랑으로 극복 중', family:'🌤 안 맞아도 가족은 가족!',
+   emoji:'🌤', illustEmoji:'🌤', illustTitle:'극복 중인 우리', illustSub:'진심은 언제나 통하거든요'},
+  {min:15,couple:'🌒 도전적인 우리',          family:'🌒 이렇게 안 맞아도 가족은 가족!',
+   emoji:'🌒', illustEmoji:'🌒', illustTitle:'험난하지만 포기 금지', illustSub:'그 마음 잊지 말고 포기하지 마'},
+  {min:0, couple:'🌑 운명이 시험하는 중',      family:'🌑 이렇게 안맞아도 가족은 가족!',
+   emoji:'🌑', illustEmoji:'🌑', illustTitle:'운명이 시험하는 중', illustSub:'달라서 오히려 더 특별한 우리'},
+];
+function getGrade(s){return GRADES.find(g=>s>=g.min)||GRADES[GRADES.length-1];}
+
+const STORIES={
+  couple:[
+    // 95+
+    `세상에... 나 지금 진짜 심장 쿵 내려앉았어 🥺💞 이름이 이렇게까지 딱 맞아 떨어지는 경우가 얼마나 드문 줄 알아? 둘이 같이 있으면 시간이 왜 이렇게 빨리 가는지, 헤어지고 나면 왜 또 그 사람 생각이 나는지 — 다 이유가 있었던 거야. 어딜 가도 결국 다시 찾게 될 사람이란 거잖아 🌹 오늘 그 마음, 제발 숨기지 말고 전해줘. 이런 인연 두 번 다시 없어!`,
+    // 90+
+    `이 점수 보고 나 혼자 "헉" 소리 질렀잖아 💘 두 이름이 만나면 뭔가 이상하게 따뜻하고 편안한 기운이 흘러. 처음 만났을 때 "어, 이 사람 좀 다르다"는 느낌 있지 않았어? 그게 다 이름이 만들어내는 케미 덕분이야. 억지로 맞추려 하지 않아도 자연스럽게 맞아 들어가는 두 사람. 딱 하나만 — 오늘 먼저 연락해. 분명 잘될 거야 🌸`,
+    // 85+
+    `아 이 조합 진짜 좋다 🌟✨ 이름 케미가 거의 딱 맞아서 같이 있으면 에너지가 두 배가 되는 느낌이야. 어려운 일도 같이면 별거 아닌 것 같아지고, 별 것도 아닌 게 왜인지 더 재밌어지는 그런 사이. 완벽한 궁합까지 딱 한 걸음 차이야. 그 한 걸음, 지금 내딛어봐 💪`,
+    // 80+
+    `어머 찰떡이다 💕 두 이름이 만나면 든든하고 설레는 기운이 막 흘러넘치거든. 힘든 날엔 위로가 되고, 좋은 날엔 더 좋아지는 그런 사이야. 이미 서로한테 없으면 허전한 존재가 된 거 알지? 😊 로즈데이 오늘, 장미 한 송이랑 짧은 말 한마디면 충분해. 이미 충분히 잘하고 있어!`,
+    // 75+
+    `오 생각보다 진짜 잘 맞잖아? 🌸 이름 케미가 딱 보완이 되는 구조라서, 내가 약한 부분을 상대방이 채워주는 퍼즐 같은 사이야. 같이 있으면 나도 모르게 더 나은 사람이 되는 느낌이랄까. 조금만 더 솔직해져봐. 분명 더 가까워질 수 있어 💫`,
+    // 70+
+    `꽤 잘 맞는 두 사람이네! 🌷 이름 케미가 서로를 보완해줘서 티격태격해도 결국엔 웃으며 화해하게 되는 그런 인연이야. 처음엔 "우리 좀 다른 것 같은데" 싶어도 함께하는 시간이 쌓일수록 더 빠져드는 게 바로 이 케미거든. 지금보다 조금만 더 솔직하게 마음 열어봐 🌸`,
+    // 65+
+    `나쁘지 않아, 진짜로! 🌿 이름 케미가 안정적이라서 서로한테 부담 안 되고 편안하게 오래 갈 수 있는 사이야. 화려한 불꽃은 아니지만 은근히 잘 맞는, 알아갈수록 좋아지는 스타일이거든. 자주 연락하고 소소한 일상 나눠봐. 그게 쌓이면 진짜 특별한 인연이 돼 🌼`,
+    // 60+
+    `음~ 은근히 잘 맞는 편이야 🍃 딱 봐서는 모르지만 같이 있다 보면 "어? 우리 생각보다 잘 맞는 것 같은데?" 하는 순간이 온다고. 이름 케미가 오래된 단골 카페처럼 편안한 스타일이거든. 부담 없이 자주 만나봐. 그러다 보면 어느새 없으면 안 될 사람이 되어 있을지도 🤍`,
+    // 55+
+    `솔직히 서로 조금씩 알아가는 단계인 것 같아 🌙 이름 케미가 비슷한 방향을 보고 있어서 당장 완벽한 핏은 아니지만, 시간이 지날수록 점점 맞아 가는 타입이야. "왜 저럴까"보다 "어떻게 생각할까"로 바꾸는 것만으로 완전히 달라질 수 있어. 천천히 가도 괜찮아, 서두르지 마 🌸`,
+    // 50+
+    `보통이라고 실망하긴 이르지! 🌻 보통인 궁합이 사실 제일 현실적으로 오래가는 거 알아? 이름 케미 사이에 약간 긴장감이 있어서 처음엔 어색할 수 있지만, 그 긴장이 오히려 서로에게 더 신경 쓰게 만들어. 관심이 없으면 긴장도 없잖아. 그 마음, 표현해봐 💛`,
+    // 45+
+    `쉽지는 않은데 포기하긴 아깝다 🌊 이름 케미가 약간 다른 방향이라 가끔 "이 사람 왜 이러지?" 싶을 때 있지? 그런데 있잖아, 그럴 때 딱 한 번만 더 생각해줘. 다름이 틀림이 아니라는 거. 한 발짝 더 다가가는 용기, 지금이 딱 그 타이밍이야 💪`,
+    // 40+
+    `노력하면 진짜 달라질 수 있어, 믿어봐 🌱 이름 케미가 조금 달라서 서로 답답할 때가 있을 거야. 근데 있잖아, 파도가 있어야 바다가 아름다운 거잖아. 그 긴장감이 두 사람을 더 생동감 있게 만들 수 있어. 오늘 하루만 상대방 입장에서 생각해봐. 작은 변화가 큰 차이를 만들어 🌸`,
+    // 35+
+    `쉽진 않지만 포기는 절대 노!! ⚡ 이름 케미가 많이 달라서 서로 이해 안 되는 순간들이 있을 거야. 근데 있잖아, 가장 기억에 오래 남는 사람은 항상 나랑 달랐던 사람이더라고. 상대방의 세계를 진심으로 들여다보려는 노력 하나면 달라질 수 있어. 그 용기, 지금 내봐 🫶`,
+    // 30+
+    `도전적인 케미지만 해볼 만해 🌤 이름 케미가 다소 엇갈려서 자주 "왜 저렇게 생각하지?" 싶을 수 있어. 근데 쉽게 얻어지는 건 쉽게 잃어버리기도 하잖아. 진심이 통하는 관계는 같이 만들어가는 거니까 — 오늘 딱 한 마디만 더 해봐. "나 사실 이랬어"라고. 그게 시작이야 💙`,
+    // 15+
+    `솔직히 험난한 여정이 될 수 있어 🌒 이름 케미가 많이 달라서 서로를 이해하는 데 남들보다 조금 더 노력이 필요해. 근데 있잖아, 그 노력 자체가 이미 특별한 거야. 아무나한테 그런 노력 하지 않잖아. 그 마음 잊지 말고, 포기하지 마 🌸`,
+    // 0+
+    `이름 케미로는 꽤 다른 두 사람이야 🌑 에너지가 완전히 다른 방향을 보고 있어서 서로가 미스터리처럼 느껴질 수 있어. 근데 있잖아, 인연은 숫자로 결정되는 게 아니잖아. 달라서 더 끌리는 거일 수도 있어. 오늘 그 마음 한 번만 더 솔직하게 표현해봐. 진심은 언제나 통하거든 🌸`
+  ],
+  family:[
+    // 95+
+    `이 점수 보고 진짜 눈물 날 뻔 했어 🥺💞 수억 명 중에서 가족으로 만난 것도 기적인데, 이름까지 이렇게 완벽하게 맞다니. 말 안 해도 통하고, 싸워도 결국 웃게 되고, 없으면 허전한 그 존재 — 세상에서 제일 특별한 인연이야. 5월 가정의 달, 오늘 꼭 그 마음 전해줘 🌸`,
+    // 90+
+    `이 조합 진짜 찰떡이잖아 💘 두 이름이 만나면 포근하고 든든한 가족 기운이 넘쳐흘러. 억지로 맞추지 않아도 자연스럽게 맞아 들어가는, 같이 있으면 그냥 좋은 그런 사이야. 평소에 당연하다고 생각했을 수 있는데, 이 인연 진짜 흔한 게 아니거든. "고마워"라는 말 한마디, 오늘 꼭 해줘 💐`,
+    // 85+
+    `우와 진짜 잘 맞는 가족이다! ✨ 이름 케미가 거의 완벽에 가까워서 같이 있으면 에너지가 충전되는 느낌이야. 힘든 날엔 말 한마디 없어도 옆에 있어주는 것만으로 위로가 되는 그런 사이. 5월 가정의 달, 오늘 먼저 연락해봐. 분명 반가워할 거야 🌼`,
+    // 80+
+    `와 이 가족 케미 진짜 좋다 💕 두 이름이 만나면 든든하고 포근한 기운이 흘러요. 티격태격해도 결국 밥 한 끼 같이 먹으면 다 풀리는 그런 사이잖아. 이미 서로한테 없으면 안 될 존재가 된 거야. 가정의 달 5월, "항상 고마워" 한 마디면 충분해 🌸`,
+    // 75+
+    `생각보다 진짜 잘 맞는 가족이네! 🌸 이름 케미가 딱 보완이 되는 구조라서 한 명이 힘들 때 다른 사람이 균형 잡아주는 느낌이야. 내가 흔들릴 때 옆에 있어주는 사람 — 그게 바로 이 가족이야. 자주 연락하고 밥 한 번 더 같이 먹어 🌷`,
+    // 70+
+    `꽤 잘 맞는 가족이야! 🌷 겉으로 보면 좀 달라 보여도 같이 있다 보면 "어, 우리 은근히 잘 맞네?" 싶은 순간이 온다고. 티격태격하다가도 결국 웃게 되는 게 바로 이 케미거든. 5월 가정의 달, 조금 더 자주 안부 물어봐 🌸`,
+    // 65+
+    `나쁘지 않은 가족 케미야! 🌿 이름 케미가 안정적이라서 부담 없이 편안하게 오래 갈 수 있는 사이야. 드라마 같은 가족은 아니지만 드라마보다 훨씬 따뜻한 우리 가족. 소소한 일상 공유하는 것만으로도 충분히 특별해질 수 있어 🌼`,
+    // 60+
+    `은근히 잘 맞는 가족이야 🍃 딱 봐선 몰라도 같이 있다 보면 편안하고 자연스러운 그런 케미야. 특별한 이벤트 없이도 그냥 같이 있는 것만으로 충분히 좋은 — 그게 진짜 가족 궁합이야. 오늘 괜히 연락 한 번 해봐 🤍`,
+    // 55+
+    `서로 조금씩 알아가는 단계인 것 같아 🌙 이름 케미가 조금 다르지만, 그래서 오히려 서로에게 배울 게 더 많은 사이야. 이해하려는 노력 반, 그냥 받아들이는 마음 반. 그러면 충분해. 천천히 가도 괜찮아 🌸`,
+    // 50+
+    `보통이라고 실망하기엔 일러! 🌻 이름 케미 사이에 약간의 차이가 있어서 가끔 부딪히는 때도 있겠지만, 그 과정이 오히려 서로를 더 깊이 이해하게 만들어. 가족이기 때문에 가능한 거야. 오늘 먼저 연락해봐 💛`,
+    // 45+
+    `조금 노력이 필요한 관계이긴 해 🌊 이름 케미가 다소 달라서 서로 답답할 때가 있을 수 있어. 근데 있잖아, "왜 저러지?"보다 "어떻게 생각하는 걸까?"로 바꿔보면 완전히 달라져. 가족이니까 한 번 더 이해해줄 수 있잖아 🌱`,
+    // 40+
+    `노력하면 진짜 달라질 수 있어! 🌱 이름 케미가 조금 달라서 서로 이해 안 될 때가 있을 거야. 근데 가족이라는 이름 하나가 얼마나 귀한 인연인지 생각해봐. 먼저 손 내밀어봐. 분명 잡아줄 거야 🌸`,
+    // 35+
+    `쉽진 않은 가족 케미지만 포기는 노!! ⚡ 이름 케미가 많이 달라서 서로를 이해하는 게 좀 더 어려울 수 있어. 근데 그 어려움 때문에 포기하면 너무 아깝잖아. 힘들게 쌓은 가족 사이일수록 더 강한 거야. 오늘 먼저 문자 한 통 해봐 💙`,
+    // 30+
+    `해볼 만한 인연이야, 진짜로 🌤 이름 케미가 엇갈리는 부분이 있어서 때로 멀게 느껴질 수 있어. 근데 가족이잖아. 어떤 숫자도 가족이라는 인연은 끊을 수 없어. 오늘 이 앱 켠 게 이미 용기야. 그 용기로 먼저 연락해봐 🌸`,
+    // 15+
+    `솔직히 많이 다른 두 사람이야 🌒 이름 케미가 달라서 서로 이해하는 데 더 많은 시간이 필요해. 그런데 있잖아, 그 시간들이 쌓여서 결국 아무도 대신할 수 없는 가족이 되는 거야. 지금 사이가 좀 어색해도 괜찮아. 천천히 다시 시작할 수 있어 💙`,
+    // 0+
+    `이름 케미로는 많이 다른 두 사람이야 🌑 이름 케미가 크게 달라서 서로가 미스터리처럼 느껴질 수 있어. 근데 있잖아, 그럼에도 가족이잖아. 세상 어떤 숫자보다 강한 인연이야. 오늘 딱 한 마디만 — "밥 먹었어?" 그걸로 충분해 🌸`
+  ]
+};
+function getStory(score,mode){
+  const breaks=[95,90,85,80,75,70,65,60,55,50,45,40,35,30,15,0];
+  const i=breaks.findIndex(b=>score>=b);
+  return STORIES[mode][i===-1?15:i];
+}
+
+// ! [E] GRADES & STORIES
+
+// ! [S] APP STATE — 전역 상태 변수
+let mode='couple', result={};
+
+// ! [E] APP STATE
+
+// ! [S] PETALS — 배경 꽃잎 애니메이션
+function initPetals(){
+  const layer=document.getElementById('floatLayer');
+  layer.innerHTML='';
+  const icons=mode==='couple'
+    ?['🌹','🌷','💕','🌸','✨','💗','🌺']
+    :['🌸','🌼','💐','🍀','✿','🌻','🌱'];
+  for(let i=0;i<15;i++){
+    const el=document.createElement('div');
+    el.className='petal';
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.left=Math.random()*100+'%';
+    el.style.animationDuration=(7+Math.random()*10)+'s';
+    el.style.animationDelay=(Math.random()*14)+'s';
+    el.style.fontSize=(13+Math.random()*9)+'px';
+    layer.appendChild(el);
+  }
+}
+
+// ! [E] PETALS
+
+// ! [S] SCREENS — 화면 전환 제어
+function showScr(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ! [E] SCREENS
+
+// ! [S] MODE PICK — 가족/연인 모드 선택
+function pickMode(m){
+  mode=m;
+  document.body.className=m==='family'?'is-family':'is-couple';
+  initPetals();
+  const isF=m==='family';
+  const pill=document.getElementById('inputPill');
+  pill.textContent=isF?'🌿 가족 케미':'🌹 연인 케미';
+  document.getElementById('vsEmoji').textContent=isF?'💐':'🌹';
+  document.getElementById('goBtn').textContent=isF?'✦ 가족 케미 확인하기 ✦':'✦ 연인 케미 확인하기 ✦';
+  // 모드별 예시 이름
+  document.getElementById('name1').value='';
+  document.getElementById('name2').value='';
+  document.getElementById('name1').placeholder=isF?'전광례':'임솔';
+  document.getElementById('name2').placeholder=isF?'오애순':'류선재';
+  showScr('inputScreen');
+}
+
+// Tooltip
+let tipTimer=null;
+function showTip(e,msg){
+  e.stopPropagation();
+  const tt=document.getElementById('catTooltip');
+  tt.textContent=msg;
+  const r=e.target.getBoundingClientRect();
+  tt.style.left=Math.min(r.left,window.innerWidth-230)+'px';
+  tt.style.top=(r.top-10-44)+'px';
+  tt.classList.add('show');
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(()=>tt.classList.remove('show'),2800);
+}
+document.addEventListener('click',()=>{
+  document.getElementById('catTooltip').classList.remove('show');
+});
+
+// ! [E] MODE PICK
+
+// ! [S] CALCULATION — 궁합 계산 플로우
+// TODO 점수 알고리즘 조정 필요 시 buildPyramid / calcCats 함수 수정
+function goCalc(){
+  const n1=document.getElementById('name1').value.trim();
+  const n2=document.getElementById('name2').value.trim();
+  if(!n1||!n2){alert('두 이름을 모두 입력해주세요!');return;}
+  if(n1.length<2||n2.length<2){alert('이름은 두 글자 이상 입력해주세요!');return;}
+  showScr('loadingScreen');
+  runLoader(()=>showResult(n1,n2));
+}
+
+function runLoader(cb){
+  const steps=[
+    {sub:'이름 분석 중...', emoji:'🔍'},
+    {sub:'A→B 방향 계산 중...', emoji:'🔢'},
+    {sub:'B→A 방향 계산 중...', emoji:'🔄'},
+    {sub:'운명의 실 연결 중...', emoji:mode==='couple'?'💕':'🌸'},
+  ];
+  document.getElementById('loadTitle').textContent=mode==='couple'?'연인 케미 계산 중... 🌹':'가족 케미 계산 중... 💐';
+  let i=0;
+  const go=()=>{
+    if(i<steps.length){
+      document.getElementById('loadEmoji').textContent=steps[i].emoji;
+      document.getElementById('loadSub').textContent=steps[i].sub;
+      i++;setTimeout(go,600);
+    }else{setTimeout(cb,280);}
+  };
+  go();
+}
+
+function showResult(n1,n2){
+  const{sAB,sBA,combined}=bothDirections(n1,n2);
+  const cats=calcCats(n1,n2,combined);
+  const g=getGrade(combined);
+  const story=getStory(combined,mode);
+  result={n1,n2,sAB,sBA,combined,cats,g,story,mode};
+
+  const isF=mode==='family';
+
+  // * Header
+  const rp=document.getElementById('resPill');
+  rp.textContent=isF?'🌿 가족 케미 결과':'🌹 연인 케미 결과';
+  document.getElementById('rA').textContent=n1;
+  document.getElementById('rB').textContent=n2;
+  document.getElementById('rHeart').textContent=isF?'💐':'🌹';
+
+  // * Dual labels
+  document.getElementById('dLblAB').textContent=n1+'→'+n2;
+  document.getElementById('dLblBA').textContent=n2+'→'+n1;
+  document.getElementById('dAB').textContent=sAB+'점';
+  document.getElementById('dBA').textContent=sBA+'점';
+  document.getElementById('dAvg').textContent=combined+'점';
+
+  // * Grade chip — 모드별 문구
+  document.getElementById('gradeChip').textContent=isF?g.family:g.couple;
+
+  // * Story illustration card
+  document.getElementById('sIllustEmoji').textContent=g.illustEmoji;
+  document.getElementById('sIllustTitle').textContent=g.illustTitle;
+  document.getElementById('sIllustSub').textContent=g.illustSub;
+  document.getElementById('sEmoji').textContent=g.emoji;
+  document.getElementById('sText').textContent=story;
+
+  // * Category tooltips
+  const CAT_TIPS={
+    '감성 케미':'두 이름의 에너지가 서로 잘 어울리는지 봐요 ✨',
+    '숫자 조합':'이름 글자 숫자들의 합이 얼마나 잘 맞는지 확인해요 🔢',
+    '이름 어울림':'이름 글자 수가 서로 잘 어울리는지 봐요 ⚖️',
+    '글자 조화':'두 이름의 전체적인 글자 흐름이 얼마나 맞는지 봐요 🌊'
+  };
+
+  // * Categories grid
+  const cg=document.getElementById('catGrid');cg.innerHTML='';
+  Object.entries(cats).forEach(([nm,v])=>{
+    const pct=v.score; // 이미 0-100 스케일
+    const d=document.createElement('div');d.className='cat-item';
+    d.innerHTML=`<div class="cat-name-row">
+        <div class="cat-name">${nm}</div>
+        <button class="cat-tip-btn" onclick="showTip(event,'${(CAT_TIPS[nm]||'').replace(/'/g,'&#39;')}')">?</button>
+      </div>
+      <div class="cat-bar-wrap"><div class="cat-bar" data-p="${pct}"></div></div>
+      <div class="cat-score">${Math.round(v.score)}<span style="font-size:.68rem;color:var(--text-light);font-family:'Noto Sans KR'">점</span></div>`;
+    cg.appendChild(d);
+  });
+
+  // * Pyramids
+  buildPyrUI('pwAB','psbAB','psnAB','legAB',n1,n2,sAB);
+  buildPyrUI('pwBA','psbBA','psnBA','legBA',n2,n1,sBA);
+
+  showScr('resultScreen');
+  setTimeout(()=>{
+    animNum(combined);
+    document.getElementById('pBar').style.width=combined+'%';
+    document.querySelectorAll('.cat-bar').forEach(b=>b.style.width=b.dataset.p+'%');
+  },120);
+}
+
+function animNum(target){
+  const el=document.getElementById('scoreNum');
+  let cur=0;const step=Math.ceil(target/35);
+  const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur;if(cur>=target)clearInterval(t);},28);
+}
+
+// ! [E] CALCULATION
+
+// ! [S] PYRAMID UI — 피라미드 시각화 렌더링
+function buildPyrUI(wrapId,banId,numId,legId,n1,n2,score){
+  const{rows}=buildPyramid(n1,n2);
+  const wrap=document.getElementById(wrapId);wrap.innerHTML='';
+  const totalR=rows.length;
+
+  rows.forEach((row,ri)=>{
+    const isBot=ri===totalR-1;
+    const si=Math.min(4,ri);
+    const rowEl=document.createElement('div');rowEl.className='pyr-row';
+
+    row.forEach((cell,ci)=>{
+      if(ci>0){const pl=document.createElement('div');pl.className='pplus';pl.textContent='+';rowEl.appendChild(pl);}
+      const cw=document.createElement('div');cw.className='pcw';
+      const cel=document.createElement('div');
+      let cls=`pc s${si} ${cell.own}`;if(isBot)cls+=' last';
+      cel.className=cls;
+      const ch=document.createElement('div');ch.className='pch';ch.textContent=cell.char;
+      const nm=document.createElement('div');nm.className='pnum';
+      nm.textContent=ri===0?cell.val+'획':isBot?'★':cell.val;
+      cel.appendChild(ch);cel.appendChild(nm);cw.appendChild(cel);rowEl.appendChild(cw);
+    });
+    wrap.appendChild(rowEl);
+
+    if(!isBot){
+      const ar=document.createElement('div');ar.className='pyr-row';
+      const nc=rows[ri+1].length,ns=Math.min(4,ri+1);
+      const cw=[48,42,37,33,29][ns];
+      for(let i=0;i<nc;i++){
+        if(i>0){const sp=document.createElement('div');sp.style.width=cw+'px';ar.appendChild(sp);}
+        const aw=document.createElement('div');aw.className='pcw';
+        const av=document.createElement('div');av.className='parr';
+        aw.appendChild(av);ar.appendChild(aw);
+      }
+      wrap.appendChild(ar);
+    }
+  });
+
+  document.getElementById(numId).textContent=score;
+  setTimeout(()=>document.getElementById(banId).classList.add('show'),550);
+  document.getElementById(legId).innerHTML=`
+    <div class="leg-item"><div class="leg-dot n1"></div>${n1}</div>
+    <div class="leg-item"><div class="leg-dot n2"></div>${n2}</div>
+    <div class="leg-item"><div class="leg-dot sm"></div>합산</div>`;
+  setTimeout(()=>{
+    const cells=wrap.querySelectorAll('.pc');
+    cells.forEach((c,i)=>setTimeout(()=>c.classList.add('show'),55+i*40));
+  },180);
+}
+
+function switchPyr(idx,btn){
+  document.querySelectorAll('.pyr-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pyr-panel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  ['pyrAB','pyrBA'][idx] && document.getElementById(['pyrAB','pyrBA'][idx]).classList.add('on');
+}
+
+// ! [E] PYRAMID UI
+
+// ! [S] SHARE CARD — 결과 이미지 생성 (Canvas)
+// * Rule 26: 이미지 공유 카드는 Canvas로 생성 (텍스트→이미지 변환)
+function openShare(){drawCard();document.getElementById('shareModal').classList.add('open');}
+function closeShare(){document.getElementById('shareModal').classList.remove('open');}
+
+function drawCard(){
+  const cv=document.getElementById('shareCanvas');
+  const W=400,H=680;cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  const isF=result.mode==='family';
+  const{n1,n2,combined,sAB,sBA,g}=result;
+
+  /* Background */
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  if(isF){bg.addColorStop(0,'#F0FAF9');bg.addColorStop(0.5,'#FAF8FF');bg.addColorStop(1,'#FFF6EE');}
+  else{bg.addColorStop(0,'#FFF3F8');bg.addColorStop(0.5,'#F5F0FF');bg.addColorStop(1,'#FFF3F8');}
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  /* Top ribbon */
+  const ribbon=ctx.createLinearGradient(0,0,W,0);
+  if(isF){ribbon.addColorStop(0,'#5CC8B8');ribbon.addColorStop(1,'#FFAB76');}
+  else{ribbon.addColorStop(0,'#FF85B3');ribbon.addColorStop(1,'#B39DDB');}
+  ctx.fillStyle=ribbon;ctx.fillRect(0,0,W,48);
+
+  ctx.fillStyle='rgba(255,255,255,0.7)';
+  ctx.font='bold 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText('🌸 2026 가정의 달 & 로즈데이 🌹',W/2,18);
+  ctx.fillStyle='white';
+  ctx.font='bold 15px "Noto Sans KR",sans-serif';
+  ctx.fillText(isF?'💐 가족 케미 테스트':'🌹 연인 케미 테스트',W/2,37);
+
+  /* Scattered deco */
+  const decos=isF?['🌸','🌼','🍀','🌺','🌻','💐']:['🌹','🌷','💕','🌸','✨','💗'];
+  [[28,78],[372,78],[24,580],[376,580],[36,350],[364,350],[20,215],[380,215]].forEach(([x,y],i)=>{
+    ctx.globalAlpha=0.5;ctx.font='20px serif';ctx.textAlign='center';
+    ctx.fillText(decos[i%decos.length],x,y);
+  });
+  ctx.globalAlpha=1;
+
+  /* Title */
+  const col=isF?'#5CC8B8':'#FF85B3';
+  ctx.fillStyle=col;ctx.font='bold 13px "Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText('✦ 두 이름의 케미 결과 ✦',W/2,90);
+
+  /* Names */
+  ctx.fillStyle='#3D2B5E';ctx.font='bold 32px "Black Han Sans","Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText(n1+'  '+(isF?'💐':'🌹')+'  '+n2,W/2,134);
+
+  /* Divider */
+  ctx.strokeStyle=isF?'rgba(92,200,184,0.2)':'rgba(255,133,179,0.2)';
+  ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(48,150);ctx.lineTo(W-48,150);ctx.stroke();
+
+  /* Score circle bg */
+  const cx=W/2,cy=248,r=72;
+  const cBg=ctx.createRadialGradient(cx-8,cy-8,4,cx,cy,r);
+  if(isF){cBg.addColorStop(0,'#E0F7F4');cBg.addColorStop(1,'#CCEEE9');}
+  else{cBg.addColorStop(0,'#FFE5F0');cBg.addColorStop(1,'#F8D6EE');}
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=cBg;ctx.fill();
+  ctx.strokeStyle=isF?'rgba(92,200,184,0.3)':'rgba(255,133,179,0.3)';ctx.lineWidth=2;ctx.stroke();
+
+  /* Progress arc */
+  const arcG=ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+  if(isF){arcG.addColorStop(0,'#5CC8B8');arcG.addColorStop(1,'#FFAB76');}
+  else{arcG.addColorStop(0,'#FF85B3');arcG.addColorStop(1,'#B39DDB');}
+  ctx.beginPath();
+  ctx.arc(cx,cy,r+9,-Math.PI/2,-Math.PI/2+(combined/100)*Math.PI*2);
+  ctx.strokeStyle=arcG;ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
+
+  /* Score number */
+  ctx.fillStyle=col;ctx.font='bold 56px "Black Han Sans","Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText(combined,cx,cy+19);
+  ctx.fillStyle='#B0A0DA';ctx.font='12px "Noto Sans KR",sans-serif';
+  ctx.fillText('점 / 100점',cx,cy+42);
+
+  /* Grade badge */
+  const gW=210,gH=36,gX=(W-gW)/2,gY=338;
+  ctx.fillStyle=isF?'rgba(92,200,184,0.12)':'rgba(255,133,179,0.12)';
+  rr(ctx,gX,gY,gW,gH,18);ctx.fill();
+  ctx.strokeStyle=isF?'rgba(92,200,184,0.3)':'rgba(255,133,179,0.3)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=col;ctx.font='bold 14px "Black Han Sans","Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText(isF?g.family:g.couple,W/2,gY+24);
+
+  /* Dual scores */
+  ctx.fillStyle='#8A75A8';ctx.font='11.5px "Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText(n1+'→'+n2+': '+sAB+'점   |   '+n2+'→'+n1+': '+sBA+'점',W/2,395);
+
+  /* Story text (wrapped) */
+  const lines=wrapT(ctx,result.story,W-76,'13px "Noto Sans KR"',5);
+  ctx.fillStyle='#3D2B5E';ctx.font='13px "Noto Sans KR",sans-serif';ctx.textAlign='center';
+  lines.forEach((l,i)=>{ctx.globalAlpha=i<4?1:0.55;ctx.fillText(l,W/2,422+i*21);});
+  ctx.globalAlpha=1;
+
+  /* Bottom strip */
+  ctx.fillStyle=ribbon;ctx.fillRect(0,H-50,W,50);
+  ctx.fillStyle='rgba(255,255,255,0.65)';ctx.font='11px "Noto Sans KR",sans-serif';ctx.textAlign='center';
+  ctx.fillText('이름 궁합 테스트로 우리 케미 확인해봐!',W/2,H-30);
+  ctx.fillStyle='white';ctx.font='bold 13px "Noto Sans KR",sans-serif';
+  ctx.fillText('🌸 2026 가정의 달 & 로즈데이 🌸',W/2,H-12);
+}
+
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+function wrapT(ctx,text,maxW,font,max){
+  ctx.font=font;const words=text.split(' ');const lines=[];let line='';
+  for(const w of words){
+    const t=line?line+' '+w:w;
+    if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;if(lines.length>=max)break;}
+    else line=t;
+  }
+  if(line&&lines.length<max)lines.push(line);
+  return lines;
+}
+function shareToInstagram(){
+  const cv=document.getElementById('shareCanvas');
+  // 모바일: Web Share API로 네이티브 공유 시트 열기 (인스타그램 포함)
+  if(navigator.share && navigator.canShare){
+    cv.toBlob(async(blob)=>{
+      const file=new File([blob],'이름궁합.png',{type:'image/png'});
+      if(navigator.canShare({files:[file]})){
+        try{
+          await navigator.share({files:[file],title:'이름 궁합 결과',text:`${result.n1} ♥ ${result.n2} 궁합 점수: ${result.combined}점!`});
+          return;
+        }catch(e){if(e.name==='AbortError')return;}
+      }
+      // 파일 공유 불가 → 이미지 저장 + 토스트
+      dlImage(); showToast();
+    },'image/png');
+  } else {
+    // 데스크탑 or 미지원: 이미지 저장 후 토스트 안내
+    dlImage(); showToast();
+  }
+}
+
+function showToast(){
+  const t=document.getElementById('igToast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function dlImage(){
+  const cv=document.getElementById('shareCanvas');
+  const a=document.createElement('a');
+  a.download=`이름궁합_${result.n1}_${result.n2}.png`;
+  a.href=cv.toDataURL('image/png');a.click();
+}
+
+// ! [E] SHARE CARD
+
+// ! [S] MISC — 기타 유틸리티
+function goRetry(){
+  document.getElementById('name1').value='';
+  document.getElementById('name2').value='';
+  showScr('inputScreen');
+}
+document.getElementById('shareModal').addEventListener('click',function(e){if(e.target===this)closeShare();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('inputScreen').classList.contains('active'))goCalc();
+});
+
+// init
+document.body.classList.add('is-couple');
+initPetals();
+</script>
+<div class="cat-tooltip" id="catTooltip"></div>
+
+<!-- ! Rule 13: .eventBox [E] -->
+</div><!-- /.eventBox -->
+</body>
+</html>
